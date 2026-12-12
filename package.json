@@ -74,6 +74,7 @@
   "scripts": {
     "dev": "node build.js",
     "build": "node build.js --prod",
+    "build:pages": "node build.js --prod && node scripts/check-cloudflare-pages.js",
     "clean": "node scripts/clean.js",
     "clean:all": "node scripts/clean.js --include-profile",
     "convert:samples:webp": "node scripts/convert-samples-to-webp.js",

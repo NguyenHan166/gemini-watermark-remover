@@ -149,6 +149,7 @@ function cleanDistBuildOutputs() {
   if (!existsSync('dist')) return;
   for (const entry of [
     'app.js',
+    'app.js.map',
     'dev-preview.html',
     'extension',
     'extension-local',
@@ -156,6 +157,7 @@ function cleanDistBuildOutputs() {
     'tampermonkey-worker-probe.html',
     'tampermonkey-worker-probe.user.js',
     'video-app.js',
+    'video-app.js.map',
     'video-preview.html',
     'userscript',
     'workers'
@@ -171,9 +173,19 @@ const copyAssetsPlugin = {
     build.onEnd(() => {
       console.log('📂 Syncing static assets...');
       try {
-        cpSync('public', 'dist', { recursive: true });
+        const excludedAsset = resolve('public/onnxruntime/ort-wasm-simd-threaded.jsep.wasm');
+        if (isProd) {
+          // A previous development build may have left this oversized file in dist.
+          rmSync('dist/onnxruntime/ort-wasm-simd-threaded.jsep.wasm', { force: true });
+        }
+        cpSync('public', 'dist', {
+          recursive: true,
+          filter: (source) => !isProd || resolve(source) !== excludedAsset
+        });
+        cpSync('LICENSE', 'dist/LICENSE');
       } catch (err) {
         console.error('❌ Asset copy failed:', err);
+        return { errors: [{ text: `Static asset copy failed: ${err.message}` }] };
       }
     });
   },
