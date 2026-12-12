@@ -1,169 +1,500 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="vi" data-type="software">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gemini Watermark Remover</title>
-  <meta name="description" content="Official site entry for Gemini Watermark Remover. The public website lives on geminiwatermarkremover.io.">
-  <meta name="robots" content="noindex, nofollow">
-  <link rel="canonical" href="https://geminiwatermarkremover.io/">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f4f7f4;
-      --panel: rgba(255, 255, 255, 0.9);
-      --text: #142118;
-      --muted: #4c6254;
-      --line: rgba(20, 33, 24, 0.12);
-      --accent: #11795a;
-      --accent-strong: #0b5f46;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f1712;
-        --panel: rgba(21, 31, 25, 0.88);
-        --text: #e7f1ea;
-        --muted: #9bb4a5;
-        --line: rgba(231, 241, 234, 0.12);
-        --accent: #54c293;
-        --accent-strong: #76d8aa;
-      }
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(circle at top, rgba(17, 121, 90, 0.16), transparent 40%),
-        linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0)),
-        var(--bg);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      padding: 24px;
-    }
-
-    main {
-      width: min(760px, 100%);
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 32px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.12);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(17, 121, 90, 0.12);
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 18px 0 12px;
-      font-size: clamp(32px, 5vw, 52px);
-      line-height: 1.04;
-    }
-
-    p {
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.7;
-      font-size: 16px;
-    }
-
-    .actions {
-      display: grid;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .primary-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    a.button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 48px;
-      padding: 0 18px;
-      border-radius: 14px;
-      text-decoration: none;
-      font-weight: 700;
-      transition: transform 120ms ease, background 120ms ease, color 120ms ease, border-color 120ms ease;
-    }
-
-    a.button:hover {
-      transform: translateY(-1px);
-    }
-
-    a.button.primary {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    a.button.primary:hover {
-      background: var(--accent-strong);
-    }
-
-    a.button.secondary {
-      border: 1px solid var(--line);
-      color: var(--text);
-      background: transparent;
-    }
-
-    .notes {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
-      display: grid;
-      gap: 10px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    code {
-      font-family: Consolas, "SFMono-Regular", monospace;
-      font-size: 0.95em;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="HanSYS Image Cleaner — Xóa watermark Gemini hiển thị bằng thuật toán Reverse Alpha ngay trên trình duyệt, không tải ảnh lên máy chủ.">
+  <meta name="theme-color" content="#f6f9f9">
+  <title>HanSYS — Xóa watermark Gemini ngay trên trình duyệt</title>
+  <link rel="icon" type="image/png" href="hansys-logo.png">
+  <link rel="stylesheet" href="dev-preview.css">
 </head>
 <body>
-  <main>
-    <div class="eyebrow">Public Entry</div>
-    <h1>Gemini Watermark Remover</h1>
-    <p>
-      项目官网已迁移到独立闭源站点。这个仓库保留 userscript 分发、本地调试资产，以及内部浏览器预览页，不再把根路径作为对外开发者预览站。
-    </p>
+  <a class="skip-link" href="#main">Chuyển đến nội dung chính</a>
 
-    <div class="actions">
-      <div class="primary-actions">
-        <a class="button primary" href="https://geminiwatermarkremover.io/" target="_blank" rel="noopener noreferrer">前往官网</a>
-        <a class="button secondary" href="userscript/gemini-watermark-remover.user.js" target="_blank">安装 Userscript</a>
-        <a class="button secondary" href="./dev-preview.html">内部预览页</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#bat-dau" aria-label="HanSYS Media Cleaner, về đầu trang">
+        <img class="brand-logo" src="hansys-logo.png" alt="Logo HanSYS" width="40" height="40">
+        <span class="brand-wordmark">
+          <span class="brand-title">Han<span>SYS</span></span>
+          <span class="brand-sub">MEDIA CLEANER</span>
+        </span>
+      </a>
+
+      <div class="mode-switcher header-switcher" role="navigation" aria-label="Chuyển đổi công cụ Ảnh và Video">
+        <a class="mode-tab" href="./" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <circle cx="8.5" cy="9.5" r="1.5"/>
+            <path d="m21 15-4.5-4.5L7 20" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Ảnh Gemini</span>
+        </a>
+        <a class="mode-tab" href="video-preview.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="m10 9 5 3-5 3V9Z" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>Video Gemini</span>
+          <span class="mode-tab-badge">MỚI</span>
+        </a>
+      </div>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a class="nav-link" href="#co-che">Cơ chế</a>
+        <a class="nav-link" href="#cach-dung">Quy trình</a>
+        <a class="nav-link" href="#cau-hoi">Câu hỏi</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn--primary btn--sm" data-open-picker>
+          <span>Chọn ảnh ngay</span>
+          <svg class="m-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
       </div>
     </div>
+  </header>
 
-    <div class="notes">
-      <div>官网：<code>https://geminiwatermarkremover.io/</code></div>
-      <div>本地调试时，`pnpm dev` 仍会提供 userscript、probe 页面和内部预览页。</div>
-      <div>这个入口页保持 <code>noindex, nofollow</code>，避免与官网形成重复公开页面。</div>
-    </div>
+  <main id="main">
+    <!-- SCREEN 1: HERO + LIVE STUDIO FRAME -->
+    <section class="hero-section" id="bat-dau" data-enter aria-labelledby="hero-heading">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker enter-kicker">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>HỆ SINH THÁI HANSYS · XỬ LÝ CỤC BỘ TRÊN TRÌNH DUYỆT</span>
+          </div>
+
+          <h1 id="hero-heading" class="hero-title enter-lead">
+            Xóa watermark Gemini <span class="accent-word">chính xác từng điểm ảnh.</span>
+          </h1>
+
+          <p class="hero-lead enter-sub">
+            Khử dấu sao Gemini hiển thị bằng phép tính ngược độ mờ (Reverse Alpha) chạy trực tiếp trong Web Worker của trình duyệt. Không đăng ký, không gửi tệp lên máy chủ.
+          </p>
+
+          <div class="hero-actions enter-actions">
+            <button type="button" class="btn btn--primary btn--lg" data-open-picker>
+              <span>Chọn ảnh từ thiết bị</span>
+              <svg class="m-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <a class="btn btn--secondary btn--lg" href="video-preview.html">
+              <span>Xóa watermark Video</span>
+            </a>
+          </div>
+
+          <div class="hero-specs enter-specs" aria-label="Thông số kỹ thuật">
+            <div class="spec-item">
+              <span class="spec-value">0 KB gửi đi</span>
+              <span class="spec-label">100% xử lý tại máy</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-value">48×48 / 96×96</span>
+              <span class="spec-label">Tự động dò neo dấu</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-value">PNG gốc</span>
+              <span class="spec-label">Tối đa 20 MB / ảnh</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE PRODUCT FRAME -->
+        <div class="studio-frame enter-frame" aria-label="Khung tải ảnh HanSYS Studio">
+          <div class="studio-bar">
+            <div class="studio-bar-left">
+              <span class="studio-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="studio-filename">hansys-cleaner.worker</span>
+            </div>
+            <span class="studio-pill">Sẵn sàng · Miễn phí</span>
+          </div>
+
+          <div class="studio-body">
+            <div class="studio-mode-row">
+              <div class="mode-switcher" role="navigation" aria-label="Chọn loại tệp">
+                <a class="mode-tab" href="./" aria-current="page">Ảnh</a>
+                <a class="mode-tab" href="video-preview.html">Video <span class="mode-tab-badge">MỚI</span></a>
+              </div>
+            </div>
+            <div id="uploadArea" class="upload-zone" role="button" tabindex="0" aria-label="Chọn ảnh để xử lý hoặc kéo thả ảnh vào đây">
+              <div class="upload-glyph" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 16V4m-4 4 4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="upload-primary-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <span>Chọn một hoặc nhiều ảnh</span>
+              </span>
+              <span class="upload-hint">hoặc kéo thả vào khung · dán nhanh <span class="kbd">Ctrl</span> + <span class="kbd">V</span></span>
+              <div class="upload-meta">
+                <span>JPG · PNG · WebP</span>
+                <span>Tối đa 20 MB / ảnh</span>
+              </div>
+            </div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+            <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="studio-footer">
+            <span>Hỗ trợ chọn <strong>nhiều ảnh cùng lúc</strong></span>
+            <span>Xuất <strong>PNG không nén</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC WORKSPACE: SINGLE IMAGE RESULT -->
+    <section id="singlePreview" class="results-section" style="display:none" aria-label="Kết quả xử lý ảnh đơn">
+      <div class="wrap">
+        <div class="results-header">
+          <div>
+            <span class="section-kicker">KẾT QUẢ XỬ LÝ</span>
+            <h2>So sánh trực tiếp trước và sau.</h2>
+            <p>Kéo thanh ngăn giữa ảnh để kiểm tra vùng góc dưới bên phải trước khi lưu.</p>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="preview-card">
+            <div class="preview-top">
+              <strong>Khung kiểm tra điểm ảnh</strong>
+              <span>← Kéo ngang để đối chiếu →</span>
+            </div>
+            <div class="preview-stage">
+              <div id="comparisonContainer" class="comparison w-fit max-w-full">
+                <img id="originalImage" class="w-auto h-auto max-w-full object-right-bottom" alt="Ảnh gốc" draggable="false">
+                <div id="processedOverlay" class="processed-overlay" style="display:none">
+                  <img id="processedImage" class="object-right-bottom" alt="Ảnh sau xử lý" draggable="false">
+                </div>
+                <div id="sliderHandle" class="slider-handle" style="display:none">
+                  <span aria-hidden="true">↔</span>
+                </div>
+                <span class="image-tag after">SAU XỬ LÝ</span>
+                <span class="image-tag before">ẢNH GỐC</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="result-side">
+            <span class="section-kicker">THÔNG SỐ ĐẦU RA</span>
+            <h3>Sẵn sàng lưu về máy.</h3>
+            <p>Ảnh được xuất dưới dạng PNG giữ nguyên độ phân giải gốc. Kiểm tra kỹ vùng dấu trước khi tải.</p>
+            <div id="originalInfo" class="metadata"></div>
+            <div id="processedInfo" class="metadata processed-meta" style="display:none"></div>
+            <div class="actions">
+              <button id="downloadBtn" type="button" class="btn btn--primary" style="display:none">
+                <span>Tải ảnh PNG về máy</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button id="copyBtn" type="button" class="btn btn--secondary" style="display:none">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2"/>
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+                </svg>
+                <span class="btn-label-swap">Sao chép ảnh</span>
+              </button>
+              <button id="resetBtn" type="button" class="btn btn--ghost">
+                <span>Chọn ảnh khác</span>
+                <svg class="m-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- DYNAMIC WORKSPACE: MULTI IMAGE BATCH -->
+    <section id="multiPreview" class="results-section" style="display:none" aria-label="Kết quả xử lý nhiều ảnh">
+      <div class="wrap">
+        <div class="results-header">
+          <div>
+            <span class="section-kicker">XỬ LÝ HÀNG LOẠT</span>
+            <h2>Danh sách ảnh đã chọn.</h2>
+            <p id="progressText">Tiến độ: 0/0</p>
+          </div>
+          <button id="batchResetBtn" type="button" class="btn btn--secondary">
+            <span>Chọn bộ ảnh khác</span>
+          </button>
+        </div>
+        <div id="imageList" class="batch-list"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: DARK OPTICAL LAB + PULSING PIPELINE DIAGRAM -->
+    <section id="co-che" class="lab-section" aria-labelledby="lab-heading">
+      <div class="wrap">
+        <div class="lab-header">
+          <div>
+            <span class="section-kicker">KIẾN TRÚC KHỬ DẤU REVERSE ALPHA</span>
+            <h2 id="lab-heading">
+              Không làm mờ hay cắt xén. <span>Khôi phục nền gốc bằng toán học.</span>
+            </h2>
+          </div>
+          <button id="toggleMotionBtn" type="button" class="lab-pause-btn" aria-pressed="false">
+            <span id="toggleMotionLabel">Tạm dừng luồng</span>
+          </button>
+        </div>
+
+        <div class="lab-grid">
+          <!-- Interactive Optical Wipe Demo -->
+          <div class="lab-card">
+            <div class="lab-card-top">
+              <span class="lab-card-title">Mô phỏng bóc tách lớp dấu sao Gemini</span>
+              <span class="lab-card-tag">Kéo thanh ngang để thử</span>
+            </div>
+
+            <div id="demoWipe" class="demo-wipe" role="slider" tabindex="0" aria-label="Thanh trượt mô phỏng trước và sau khi khử dấu" aria-valuemin="8" aria-valuemax="92" aria-valuenow="52">
+              <!-- Base layer: Raw image with Gemini mark -->
+              <div class="demo-layer">
+                <div class="demo-artwork">
+                  <div class="demo-grid-overlay"></div>
+                  <div class="demo-orb"></div>
+                  <div class="demo-horizon"></div>
+                  <div class="demo-mark-box has-mark" aria-hidden="true">
+                    <svg class="demo-gemini-star" viewBox="0 0 48 48" fill="currentColor">
+                      <path d="M24 2C24 14.5 33.5 24 46 24C33.5 24 24 33.5 24 46C24 33.5 14.5 24 2 24C14.5 24 24 14.5 24 2Z"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clipped clean layer: Watermark removed -->
+              <div id="demoCleanLayer" class="demo-layer demo-clean-layer">
+                <div class="demo-artwork">
+                  <div class="demo-grid-overlay"></div>
+                  <div class="demo-orb"></div>
+                  <div class="demo-horizon"></div>
+                </div>
+              </div>
+
+              <div id="demoDivider" class="demo-divider" aria-hidden="true">
+                <div class="demo-knob">↔</div>
+              </div>
+              <span class="demo-badge demo-badge--clean">SAU KHỬ ALPHA</span>
+              <span class="demo-badge demo-badge--raw">GÓC DẤU GỐC</span>
+            </div>
+
+            <div class="demo-formula">
+              <span>Công thức khôi phục điểm ảnh</span>
+              <code>I = (I_w − α · 255) / (1 − α)</code>
+            </div>
+          </div>
+
+          <!-- Pulsing Pipeline Diagram -->
+          <div class="lab-card">
+            <div class="lab-card-top">
+              <span class="lab-card-title">Luồng xử lý hoàn toàn trong trình duyệt</span>
+              <span class="lab-card-tag">Web Worker · 0 request</span>
+            </div>
+
+            <svg class="pipeline-svg" viewBox="0 0 520 270" role="img" aria-label="Sơ đồ luồng xử lý cục bộ từ ảnh gốc qua Web Worker sang 3 bước dò neo, tính ngược alpha và xuất PNG">
+              <!-- Base tracks -->
+              <path class="pipe-track" d="M 118 135 L 185 135"/>
+              <path class="pipe-track" d="M 305 135 C 335 135, 335 48, 365 48"/>
+              <path class="pipe-track" d="M 305 135 L 365 135"/>
+              <path class="pipe-track" d="M 305 135 C 335 135, 335 222, 365 222"/>
+
+              <!-- Animated pulses -->
+              <path class="pipe-pulse" d="M 118 135 L 185 135 M 305 135 C 335 135, 335 48, 365 48"/>
+              <path class="pipe-pulse pipe-pulse--2" d="M 118 135 L 185 135 M 305 135 L 365 135"/>
+              <path class="pipe-pulse pipe-pulse--3" d="M 118 135 L 185 135 M 305 135 C 335 135, 335 222, 365 222"/>
+
+              <!-- Input Node -->
+              <rect class="pipe-node" x="10" y="103" width="108" height="64" rx="10"/>
+              <text class="pipe-label" x="64" y="131" text-anchor="middle">Ảnh đầu vào</text>
+              <text class="pipe-sub" x="64" y="149" text-anchor="middle">JPG · PNG · WebP</text>
+
+              <!-- Core Processor Node -->
+              <rect class="pipe-node pipe-node--core" x="185" y="95" width="120" height="80" rx="12"/>
+              <text class="pipe-label" x="245" y="130" text-anchor="middle">HanSYS Worker</text>
+              <text class="pipe-sub" x="245" y="149" text-anchor="middle">Chạy cục bộ</text>
+
+              <!-- Lane 1 -->
+              <rect class="pipe-node" x="365" y="18" width="145" height="60" rx="10"/>
+              <text class="pipe-label" x="437" y="45" text-anchor="middle">Dò neo chính xác</text>
+              <text class="pipe-sub" x="437" y="62" text-anchor="middle">48×48 · 96×96 px</text>
+
+              <!-- Lane 2 -->
+              <rect class="pipe-node" x="365" y="105" width="145" height="60" rx="10"/>
+              <text class="pipe-label" x="437" y="132" text-anchor="middle">Tính ngược Alpha</text>
+              <text class="pipe-sub" x="437" y="149" text-anchor="middle">Giữ nguyên nền gốc</text>
+
+              <!-- Lane 3 -->
+              <rect class="pipe-node" x="365" y="192" width="145" height="60" rx="10"/>
+              <text class="pipe-label" x="437" y="219" text-anchor="middle">Xuất tệp PNG</text>
+              <text class="pipe-sub" x="437" y="236" text-anchor="middle">Không nén giảm nét</text>
+            </svg>
+
+            <p class="lab-note">
+              Mọi phép tính điểm ảnh đều diễn ra trong bộ nhớ trình duyệt của bạn. Khi đóng tab, dữ liệu ảnh được giải phóng hoàn toàn.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: WORKFLOW & CAPABILITIES -->
+    <section id="cach-dung" class="workflow-section" aria-labelledby="workflow-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">QUY TRÌNH 3 BƯỚC</span>
+            <h2 id="workflow-heading">Từ ảnh gốc đến bản sạch chỉ trong vài giây.</h2>
+          </div>
+          <p>Không cần cài tiện ích hay tạo tài khoản. Kéo ảnh vào, đối chiếu từng góc và lưu lại ngay.</p>
+        </div>
+
+        <div class="steps-rail">
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 16V4m-4 4 4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="step-num">01</span>
+            </div>
+            <h3>Chọn, kéo thả hoặc dán ảnh</h3>
+            <p>Hỗ trợ ảnh đơn hoặc nhiều ảnh Gemini cùng lúc (JPG, PNG, WebP tối đa 20 MB mỗi ảnh).</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M6.34 6.34l2.12 2.12m7.08 7.08 2.12 2.12M17.66 6.34l-2.12 2.12M8.46 15.54l-2.12 2.12" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="step-num">02</span>
+            </div>
+            <h3>HanSYS tự dò và khử dấu</h3>
+            <p>Web Worker tự xác định vị trí dấu sao 48×48 hoặc 96×96 và khôi phục màu nền nguyên bản.</p>
+          </article>
+
+          <article class="step-card">
+            <div class="step-top">
+              <div class="step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span class="step-num">03</span>
+            </div>
+            <h3>So sánh và tải PNG</h3>
+            <p>Kéo thanh đối chiếu trực tiếp, sao chép nhanh vào clipboard hoặc lưu bản PNG về thiết bị.</p>
+          </article>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-item">
+            <h3>Riêng tư tuyệt đối</h3>
+            <p>Ảnh không rời khỏi thiết bị. Hoạt động hoàn toàn ngoại tuyến sau khi tải trang.</p>
+          </article>
+          <article class="cap-item">
+            <h3>Xử lý nhiều ảnh</h3>
+            <p>Chọn hàng loạt ảnh Gemini và tải từng kết quả ngay khi từng ảnh hoàn tất.</p>
+          </article>
+          <article class="cap-item">
+            <h3>Đối chiếu trực quan</h3>
+            <p>Thanh kéo mượt giữ nguyên tỷ lệ khung hình để bạn soi kỹ vùng góc ảnh.</p>
+          </article>
+          <article class="cap-item">
+            <h3>Đầu ra PNG sắc nét</h3>
+            <p>Giữ đúng kích thước điểm ảnh gốc, không nén lại gây vỡ nét chi tiết.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: OPEN FAQ (NO ACCORDION) -->
+    <section id="cau-hoi" class="faq-section" aria-labelledby="faq-heading">
+      <div class="wrap faq-layout">
+        <div class="faq-intro">
+          <span class="section-kicker">CÂU HỎI THƯỜNG GẶP</span>
+          <h2 id="faq-heading">Những điều cần biết trước khi dùng.</h2>
+          <p>Minh bạch về quyền riêng tư, phạm vi hỗ trợ và chất lượng đầu ra của công cụ.</p>
+
+          <div class="synthid-box">
+            <strong>Lưu ý về SynthID</strong>
+            Công cụ chỉ xử lý dấu sao Gemini hiển thị bằng mắt thường ở góc ảnh; không can thiệp hay gỡ bỏ watermark vô hình như SynthID.
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <article class="faq-item">
+            <h3>Ảnh của tôi có bị tải lên máy chủ không?</h3>
+            <p>Không. Toàn bộ quá trình đọc ảnh, tính ngược alpha và xuất tệp PNG diễn ra cục bộ trong trình duyệt và thiết bị của bạn.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Công cụ hỗ trợ loại ảnh Gemini nào tốt nhất?</h3>
+            <p>Kết quả tối ưu nhất trên ảnh gốc xuất trực tiếp từ Gemini (các cỡ chuẩn 0.5K, 1K, 2K, 4K). Ảnh đã chụp màn hình hoặc chỉnh sửa lại có thể còn vết mờ nhẹ.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Tôi có thể xử lý nhiều ảnh một lúc không?</h3>
+            <p>Có. Bạn chỉ cần chọn hoặc kéo thả nhiều tệp JPG, PNG, WebP cùng lúc; HanSYS sẽ xử lý song song và cho phép sao chép hoặc tải từng ảnh.</p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Ảnh sau khi xử lý được xuất ở định dạng nào?</h3>
+            <p>Mọi ảnh sau khi khử watermark đều được xuất ra định dạng PNG để bảo toàn độ sắc nét của vùng ảnh vừa khôi phục.</p>
+          </article>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-close">
+        <h2>Làm sạch ảnh Gemini của bạn <span>ngay bây giờ.</span></h2>
+        <button type="button" class="btn btn--dark-primary btn--lg" data-open-picker>
+          <span>Chọn ảnh từ máy</span>
+          <svg class="m-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="footer-bottom">
+        <a class="footer-brand" href="#bat-dau" aria-label="HanSYS, về đầu trang">
+          <img class="brand-logo" src="hansys-logo.png" alt="Logo HanSYS" width="36" height="36">
+          <span class="brand-wordmark">
+            <span class="brand-title">Han<span>SYS</span></span>
+            <span class="brand-sub">MEDIA CLEANER</span>
+          </span>
+        </a>
+
+        <span>Một công cụ trong hệ sinh thái HanSYS.</span>
+
+        <a class="footer-link" href="https://github.com/GargantuaX/gemini-watermark-remover" target="_blank" rel="noopener noreferrer">
+          <span>Mã nguồn &amp; giấy phép MIT</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="loadingOverlay" class="loading-overlay" style="display:none">
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Đang chuẩn bị công cụ...</p>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

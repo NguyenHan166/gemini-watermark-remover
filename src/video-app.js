@@ -145,7 +145,7 @@ async function loadAllenkFdncnnRuntime(runtimeProfile = resolveAllenkFdncnnRunti
         const runtimePromise = (async () => {
             const response = await fetch(profile.modelUrl, { signal });
             if (!response.ok) {
-                throw new Error(`无法加载 AI 模型：${response.status}`);
+                throw new Error(`Không thể tải mô hình xử lý：${response.status}`);
             }
             const modelBytes = new Uint8Array(await response.arrayBuffer());
             signal?.throwIfAborted();
@@ -157,7 +157,7 @@ async function loadAllenkFdncnnRuntime(runtimeProfile = resolveAllenkFdncnnRunti
                         console.warn('WebGPU AI runtime skipped:', preflight.reason);
                         throw new Error(preflight.reason);
                     }
-                    setStatus('正在启用 WebGPU AI 去水印...');
+                    setStatus('Đang chuẩn bị bộ xử lý video...');
                     const webgpuOrt = await import('onnxruntime-web/webgpu');
                     signal?.throwIfAborted();
                     return await createAllenkFdncnnOnnxRuntime({
@@ -200,7 +200,7 @@ async function resolveExportDenoiseRuntime(denoiseBackend, runtimeProfile = reso
     if (denoiseBackend !== VIDEO_DENOISE_BACKENDS.ALLENK_FDNCNN_BROWSER_SPIKE) {
         return null;
     }
-    setStatus('正在加载 AI FDnCNN ONNX 模型，首次加载会稍慢...');
+    setStatus('Đang tải mô hình xử lý trên thiết bị; lần đầu có thể mất thêm thời gian...');
     return loadAllenkFdncnnRuntime(runtimeProfile, signal);
 }
 
@@ -238,6 +238,7 @@ function resolveDetectionAllenkFdncnnPadding(detection, runtimeProfile) {
 function setProgress(progress, label) {
     const pct = Number.isFinite(progress) ? Math.max(0, Math.min(100, Math.round(progress * 100))) : 0;
     els.progressBar.style.width = `${pct}%`;
+    els.progressBar.parentElement?.setAttribute('aria-valuenow', String(pct));
     els.progressText.textContent = label || `${pct}%`;
 }
 
@@ -287,29 +288,29 @@ function createDetectionProgressHandler(jobId, { start = 0, span = 1 } = {}) {
         if (jobId !== state.jobId) return;
         const safeProgress = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
         const labelByStep = {
-            metadata: '读取视频',
-            sample: sampleCount > 0 ? `抽帧 ${sampledFrames}/${sampleCount}` : '抽帧',
-            score: '匹配水印',
-            done: '检测完成'
+            metadata: 'Đọc video',
+            sample: sampleCount > 0 ? `Phân tích khung hình ${sampledFrames}/${sampleCount}` : 'Phân tích khung hình',
+            score: 'Tìm watermark',
+            done: 'Đã kiểm tra'
         };
-        setProgress(start + safeProgress * span, labelByStep[step] || '检测中');
+        setProgress(start + safeProgress * span, labelByStep[step] || 'Đang kiểm tra');
         if (step === 'sample') {
             setStatus(sampleCount > 0
-                ? `正在抽帧检测水印：${sampledFrames}/${sampleCount}`
-                : '正在抽帧检测水印...');
+                ? `Đang kiểm tra watermark trên các khung hình：${sampledFrames}/${sampleCount}`
+                : 'Đang kiểm tra watermark trên các khung hình...');
         } else if (step === 'score') {
-            setStatus('正在匹配水印候选，页面会保持响应...');
+            setStatus('Đang xác định vị trí watermark...');
         }
     };
 }
 
 function formatSeconds(value) {
-    if (!Number.isFinite(value)) return '未知';
+    if (!Number.isFinite(value)) return 'Không rõ';
     return `${value.toFixed(2)}s`;
 }
 
 function formatBitrate(value) {
-    if (!Number.isFinite(value)) return '未知';
+    if (!Number.isFinite(value)) return 'Không rõ';
     return `${(value / 1000 / 1000).toFixed(2)} Mbps`;
 }
 
@@ -322,7 +323,7 @@ function formatPlaybackTime(value) {
 }
 
 function updateButtons() {
-    const hasFile = Boolean(state.file);
+    const hasFile = Boolean(state.file && state.metadata);
     els.detectBtn.disabled = !hasFile || state.running || batch.processing;
     els.processBtn.disabled = !hasFile || state.running || batch.processing;
     const canDownload = Boolean(state.processedUrl) && !state.running;
@@ -347,7 +348,7 @@ function updatePlaybackControls() {
     els.playPauseBtn.disabled = !canPlay;
     els.scrubber.disabled = !canPlay;
     els.playPauseBtn.dataset.playing = els.originalVideo.paused ? 'false' : 'true';
-    els.playPauseBtn.setAttribute('aria-label', els.originalVideo.paused ? '播放' : '暂停');
+    els.playPauseBtn.setAttribute('aria-label', els.originalVideo.paused ? 'Phát' : 'Tạm dừng');
 
     const duration = Number.isFinite(els.originalVideo.duration) ? els.originalVideo.duration : 0;
     const currentTime = Number.isFinite(els.originalVideo.currentTime) ? els.originalVideo.currentTime : 0;
@@ -392,7 +393,7 @@ async function playComparison() {
         }
     } catch (error) {
         console.warn('original video play failed:', error);
-        setStatus('浏览器阻止了播放，请再点一次播放按钮。', 'warn');
+        setStatus('Trình duyệt đã chặn phát video. Hãy nhấn nút phát để xem.', 'warn');
     } finally {
         updatePlaybackControls();
     }
@@ -425,38 +426,38 @@ function renderAutoPresetSummary(preset = null) {
     if (!els.autoPresetSummary) return;
     if (!preset) {
         els.autoPresetSummary.innerHTML = `
-            <strong>AI 自动处理</strong>
-            <span>选择视频后自动检测水印，导出时使用本地 AI 模型清理。</span>
+            <strong>Xử lý tự động</strong>
+            <span>Tự động tìm và xử lý watermark trên thiết bị.</span>
         `;
         return;
     }
 
     els.autoPresetSummary.innerHTML = `
-        <strong>${preset.label}</strong>
-        <span>${preset.description}</span>
+        <strong>Xử lý tự động</strong>
+        <span>Tự động tìm và xử lý watermark trên thiết bị.</span>
     `;
 }
 
 function renderMetadata(metadata) {
     if (!metadata) {
-        els.metadata.innerHTML = '<p class="muted">等待载入视频</p>';
+        els.metadata.innerHTML = '<p class="muted">Chưa chọn video</p>';
         return;
     }
     const reference = isReferenceGeminiVideoSize(metadata.width, metadata.height);
     els.metadata.innerHTML = `
         <dl>
-            <div><dt>尺寸</dt><dd>${metadata.width} x ${metadata.height}</dd></div>
-            <div><dt>时长</dt><dd>${formatSeconds(metadata.duration)}</dd></div>
-            <div><dt>帧率</dt><dd>${metadata.frameRate.toFixed(2)} fps</dd></div>
-            <div><dt>视频码率</dt><dd>${formatBitrate(metadata.averageBitrate)}</dd></div>
-            <div><dt>水印规格</dt><dd>${reference ? '1920x1080 已确认' : '比例推断，实验性'}</dd></div>
+            <div><dt>Kích thước</dt><dd>${metadata.width} x ${metadata.height}</dd></div>
+            <div><dt>Thời lượng</dt><dd>${formatSeconds(metadata.duration)}</dd></div>
+            <div><dt>Tốc độ khung hình</dt><dd>${metadata.frameRate.toFixed(2)} fps</dd></div>
+            <div><dt>Bitrate video</dt><dd>${formatBitrate(metadata.averageBitrate)}</dd></div>
+            <div><dt>Kích thước hỗ trợ</dt><dd>${reference ? '1920 × 1080 đã kiểm chứng' : 'Dựa trên tỷ lệ, kết quả có thể khác nhau'}</dd></div>
         </dl>
     `;
 }
 
 function renderDetection(detection) {
     if (!detection) {
-        els.detection.innerHTML = '<p class="muted">先检测或直接导出</p>';
+        els.detection.innerHTML = '<p class="muted">Sẽ được kiểm tra khi xử lý</p>';
         return;
     }
 
@@ -471,12 +472,12 @@ function renderDetection(detection) {
             : null;
     els.detection.innerHTML = `
         <dl>
-            <div><dt>候选</dt><dd>${bestLabel}</dd></div>
-            <div><dt>位置</dt><dd>${detection.position.x}, ${detection.position.y}</dd></div>
-            <div><dt>大小</dt><dd>${detection.position.width} x ${detection.position.height}</dd></div>
-            <div><dt>均值分数</dt><dd>${Number.isFinite(bestScore) ? bestScore.toFixed(3) : '-'}</dd></div>
-            <div><dt>投票</dt><dd>${best.votes || 0}/${detection.summary?.frameCount || 0}</dd></div>
-            <div><dt>状态</dt><dd>${detection.isConfident ? '可导出' : '低置信'}</dd></div>
+            <div><dt>Mẫu phù hợp</dt><dd>${bestLabel}</dd></div>
+            <div><dt>Vị trí</dt><dd>${detection.position.x}, ${detection.position.y}</dd></div>
+            <div><dt>Kích thước</dt><dd>${detection.position.width} x ${detection.position.height}</dd></div>
+            <div><dt>Điểm nhận diện</dt><dd>${Number.isFinite(bestScore) ? bestScore.toFixed(3) : '-'}</dd></div>
+            <div><dt>Khung hình phù hợp</dt><dd>${best.votes || 0}/${detection.summary?.frameCount || 0}</dd></div>
+            <div><dt>Trạng thái</dt><dd>${detection.isConfident ? 'Có thể xử lý' : 'Độ tin cậy thấp'}</dd></div>
         </dl>
     `;
 }
@@ -495,7 +496,7 @@ async function setFile(file) {
         return;
     }
     if (fileKind !== 'video') {
-        setStatus('请选择图片或视频文件。视频会在本页处理，图片会回到单图对比页。', 'warn');
+        setStatus('Vui lòng chọn video MP4, WebM hoặc MOV.', 'warn');
         return;
     }
 
@@ -504,7 +505,7 @@ async function setFile(file) {
     state.metadata = null;
     state.detection = null;
     state.processedUrl = null;
-    state.jobId++;
+    const fileJobId = ++state.jobId;
 
     state.originalUrl = URL.createObjectURL(file);
     els.originalVideo.src = state.originalUrl;
@@ -517,19 +518,20 @@ async function setFile(file) {
     updateCompareMode();
     renderMetadata(null);
     renderDetection(null);
-    setProgress(0, '准备就绪');
-    setStatus('正在读取视频元数据...');
+    setProgress(0, 'Sẵn sàng');
+    setStatus('Đang đọc thông tin video...');
     updateButtons();
 
     try {
         const metadata = await inspectGeminiVideoFile(file);
+        if (fileJobId !== state.jobId) return;
         state.metadata = metadata;
         renderMetadata(metadata);
         applyAutomaticPreset(null, metadata, { silent: true });
-        setStatus('视频已载入，点击导出即可使用 AI 去水印。');
+        setStatus('Video đã sẵn sàng. Nhấn “Xóa watermark video” để bắt đầu.');
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '读取视频失败', 'error');
+        if (fileJobId === state.jobId) setStatus('Không thể đọc video. Hãy kiểm tra định dạng tệp.', 'error');
     } finally {
         updateButtons();
     }
@@ -537,12 +539,12 @@ async function setFile(file) {
 
 async function routeImageFile(file) {
     try {
-        setStatus('正在进入图片调试流程...');
+        setStatus('Đang mở công cụ xử lý ảnh...');
         await saveDebugFileHandoff(file, 'image');
         window.location.assign('./dev-preview.html?fileHandoff=1');
     } catch (error) {
         console.error(error);
-        setStatus(error.message || '无法进入图片调试流程，请打开单图页后重新选择文件。', 'warn');
+        setStatus(error.message || 'Không thể mở công cụ ảnh.', 'warn');
     }
 }
 
@@ -579,8 +581,8 @@ async function runDetection() {
     const jobId = ++state.jobId;
     state.running = true;
     updateButtons();
-    setProgress(0.05, '检测中');
-    setStatus('正在抽帧检测右下角水印...');
+    setProgress(0.05, 'Đang kiểm tra');
+    setStatus('Đang kiểm tra watermark trên video...');
 
     try {
         await yieldToBrowserFrame();
@@ -597,18 +599,18 @@ async function runDetection() {
         state.detection = result.detection;
         renderMetadata(result.metadata);
         renderDetection(result.detection);
-        setProgress(1, result.detection.isConfident ? '检测完成' : '低置信');
+        setProgress(1, result.detection.isConfident ? 'Đã kiểm tra' : 'Độ tin cậy thấp');
         const preset = applyAutomaticPreset(result.detection, result.metadata, { silent: true });
         if (preset.id === 'relocated-review') {
-            setStatus('检测完成，导出时会使用 AI 去水印。', result.detection.isConfident ? 'success' : 'warn');
+            setStatus('Đã kiểm tra watermark. Bạn có thể bắt đầu xử lý.', result.detection.isConfident ? 'success' : 'warn');
         } else {
-            setStatus(result.detection.isConfident ? '检测完成，导出时会使用 AI 去水印。' : '检测置信度偏低，仍可尝试 AI 导出。', result.detection.isConfident ? 'success' : 'warn');
+            setStatus(result.detection.isConfident ? 'Đã kiểm tra watermark. Bạn có thể bắt đầu xử lý.' : 'Chưa chắc chắn về vị trí watermark; bạn vẫn có thể xử lý và kiểm tra kết quả.', result.detection.isConfident ? 'success' : 'warn');
         }
     } catch (error) {
         if (!controller.signal.aborted) {
             console.error(error);
-            setStatus(error.message || '检测失败', 'error');
-            setProgress(0, '检测失败');
+            setStatus('Không thể kiểm tra watermark trên video này.', 'error');
+            setProgress(0, 'Không thể kiểm tra watermark');
         }
     } finally {
         state.running = false;
@@ -626,15 +628,15 @@ async function runExport(signal) {
     const jobId = ++state.jobId;
     state.running = true;
     updateButtons();
-    setProgress(0, '开始');
-    setStatus('正在本地逐帧处理，页面保持打开即可。');
+    setProgress(0, 'Bắt đầu');
+    setStatus('Đang xử lý trên thiết bị. Vui lòng giữ trang mở.');
 
     try {
         signal.throwIfAborted();
         let detectionPayload = state.detection ? { metadata: state.metadata, detection: state.detection } : null;
         if (!detectionPayload) {
-            setProgress(0.04, '检测中');
-            setStatus('正在检测水印候选...');
+            setProgress(0.04, 'Đang kiểm tra');
+            setStatus('Đang xác định vị trí watermark...');
             await yieldToBrowserFrame();
             const detected = await detectGeminiVideoWatermark(state.file, {
                 signal,
@@ -654,14 +656,26 @@ async function runExport(signal) {
             applyAutomaticPreset(detectionPayload.detection, detectionPayload.metadata, { silent: true });
         }
         applyDebugControlOverrides();
-        const denoiseBackend = els.denoiseBackend.value || DEFAULT_DENOISE_BACKEND;
+        let denoiseBackend = els.denoiseBackend.value || DEFAULT_DENOISE_BACKEND;
+        let usedBasicFallback = false;
         const allenkFdncnnRuntimeProfile = resolveAllenkFdncnnRuntimeProfile(detectionPayload?.detection?.position);
         const allenkFdncnnSigma = resolveDetectionAllenkFdncnnSigma(detectionPayload?.detection);
         const allenkFdncnnPadding = resolveDetectionAllenkFdncnnPadding(
             detectionPayload?.detection,
             allenkFdncnnRuntimeProfile
         );
-        const allenkFdncnnRuntime = await resolveExportDenoiseRuntime(denoiseBackend, allenkFdncnnRuntimeProfile, signal);
+        let allenkFdncnnRuntime;
+        try {
+            allenkFdncnnRuntime = await resolveExportDenoiseRuntime(denoiseBackend, allenkFdncnnRuntimeProfile, signal);
+        } catch (error) {
+            signal.throwIfAborted();
+            console.warn('AI model unavailable; using reverse-alpha processing:', error);
+            denoiseBackend = VIDEO_DENOISE_BACKENDS.NONE;
+            usedBasicFallback = true;
+            els.denoiseBackend.value = denoiseBackend;
+            allenkFdncnnRuntime = null;
+            setStatus('Không thể tải mô hình bổ trợ; tiếp tục xử lý bằng phương pháp cơ bản.', 'warn');
+        }
         signal.throwIfAborted();
         const allenkFdncnnTemporalReuse = getAllenkFdncnnTemporalReuseConfig(allenkFdncnnRuntime);
         const debugAlphaOptions = getDebugAlphaOptions();
@@ -710,13 +724,13 @@ async function runExport(signal) {
                     renderDetection(detection);
                 }
                 if (phase === 'detect') {
-                    setProgress(progress * 0.12, progress >= 1 ? '检测完成' : '检测中');
+                    setProgress(progress * 0.12, progress >= 1 ? 'Đã kiểm tra' : 'Đang kiểm tra');
                 } else if (phase === 'export') {
                     const exportProgress = 0.12 + progress * 0.88;
-                    const frames = Number.isFinite(processedFrames) ? `${processedFrames} 帧` : '处理中';
+                    const frames = Number.isFinite(processedFrames) ? `${processedFrames} khung hình` : 'Đang xử lý';
                     const aiNote = '';
-                    setProgress(exportProgress, `导出中 ${frames}`);
-                    setStatus(`正在导出视频，已处理 ${frames}${aiNote}。`);
+                    setProgress(exportProgress, `Đang xuất ${frames}`);
+                    setStatus(`Đang xuất video, đã xử lý ${frames}${aiNote}。`);
                 }
             }
         });
@@ -731,20 +745,17 @@ async function runExport(signal) {
         updateCompareMode();
         syncProcessedToOriginal({ force: true });
         els.downloadBtn.href = state.processedUrl;
-        els.downloadBtn.download = `${state.file.name.replace(/\.[^.]+$/, '')}_gwr_video_mvp.mp4`;
-        setProgress(1, '完成');
+        els.downloadBtn.download = `${state.file.name.replace(/\.[^.]+$/, '')}_hansys.mp4`;
+        setProgress(1, 'Hoàn tất');
         const audioNote = result.audioCopied
-            ? `音频已保留：${result.audioCodec || 'unknown'}，${result.audioPacketCount || 0} packets。`
-            : `音频未保留：${result.audioSkipReason || 'unknown'}。`;
-        const cleanupNote = result.denoiseBackend === VIDEO_DENOISE_BACKENDS.ALLENK_FDNCNN_BROWSER_SPIKE
-            ? 'AI 去水印已完成'
-            : '去水印已完成';
-        const aiNote = '';
-        setStatus(`${cleanupNote}，已处理 ${result.processedFrames} 帧。${audioNote}`, 'success');
+            ? 'Đã giữ âm thanh.'
+            : result.audioSkipReason === 'no-audio-track' ? 'Video gốc không có âm thanh.' : 'Âm thanh không được giữ; vui lòng kiểm tra video đầu ra.';
+        const cleanupNote = 'Đã xử lý video';
+        setStatus(`${cleanupNote}: đã xử lý ${result.processedFrames} khung hình. ${audioNote}${usedBasicFallback ? ' Đã dùng phương pháp xử lý cơ bản vì mô hình bổ trợ không khả dụng.' : ''}${state.detection?.isConfident ? '' : ' Kết quả nhận diện chưa chắc chắn; hãy kiểm tra vùng watermark.'}`, 'success');
     } catch (error) {
         if (!signal.aborted) {
             console.error(error);
-            setStatus(error.message || '导出失败', 'error');
+            setStatus('Không thể xử lý video này. Hãy kiểm tra định dạng và khả năng mã hóa của trình duyệt.', 'error');
         }
     } finally {
         state.running = false;
@@ -763,11 +774,11 @@ const batch = createBatchQueue();
 
 function batchStatusLabel(status) {
     switch (status) {
-        case 'pending': return '排队中';
-        case 'processing': return '处理中…';
-        case 'done': return '已完成 ✓';
-        case 'error': return '失败 ✗';
-        case 'skipped': return '已跳过';
+        case 'pending': return 'Đang chờ';
+        case 'processing': return 'Đang xử lý…';
+        case 'done': return 'Đã hoàn tất ✓';
+        case 'error': return 'Không thành công ✗';
+        case 'skipped': return 'Đã bỏ qua';
         default: return '';
     }
 }
@@ -842,7 +853,7 @@ async function runBatch() {
     if (!summary) return;
 
     setStatus(
-        `批量处理完成：成功 ${summary.done}/${summary.total}，结果已自动下载。`,
+        `Đã xử lý nhiều video：thành công ${summary.done}/${summary.total}，kết quả đã được tải xuống tự động。`,
         summary.done ? 'success' : 'warn'
     );
 }
@@ -870,6 +881,7 @@ function handleIncomingFiles(fileList) {
     if (batch.processing) return;
     const file = pickDebugUploadFile(fileList);
     if (file) setFile(file);
+    else if (list.length) setStatus('Vui lòng chọn video MP4, WebM hoặc MOV.', 'warn');
 }
 
 function reset() {
@@ -893,22 +905,22 @@ function reset() {
     renderMetadata(null);
     renderDetection(null);
     renderAutoPresetSummary(null);
-    setProgress(0, '等待视频');
-    setStatus('');
+    setProgress(0, 'Chờ chọn video');
+    setStatus('Chọn video để bắt đầu.');
     updateButtons();
 }
 
 function cancelProcessing() {
     if (!state.controller || state.controller.signal.aborted) return;
     state.controller.abort();
-    setStatus('正在停止处理并释放资源…');
+    setStatus('Đang dừng xử lý…');
     updateButtons();
 }
 
 function finishCancellation() {
     reset();
-    setStatus('已停止处理，剩余队列已取消。已下载的文件不受影响。');
-    setProgress(0, '已取消');
+    setStatus('Đã dừng xử lý. Các tệp đã tải xuống vẫn được giữ lại.');
+    setProgress(0, 'Đã hủy');
 }
 
 function setNumberControl(input, value) {
@@ -941,7 +953,7 @@ function applyPresetToControls(preset) {
     els.videoBitrateMbps.value = Number(preset.videoBitrateMbps) > 0
         ? String(preset.videoBitrateMbps)
         : '';
-    els.allowLowConfidence.checked = preset.allowLowConfidence === true;
+    els.allowLowConfidence.checked = true;
     renderAutoPresetSummary(preset);
 }
 
@@ -949,7 +961,7 @@ function applyAutomaticPreset(detection = state.detection, metadata = state.meta
     const preset = getAutomaticVideoPresetConfig(detection, metadata);
     applyPresetToControls(preset);
     if (!silent) {
-        setStatus(`已自动选择：${preset.label}。`, preset.allowLowConfidence ? 'warn' : 'success');
+        setStatus('Đã chọn chế độ xử lý tự động.', 'success');
     }
     return preset;
 }
@@ -990,7 +1002,7 @@ function applyDebugControlOverrides() {
 function applyRelocatedReviewPreset() {
     const preset = getRelocatedReviewPresetConfig();
     applyPresetToControls(preset);
-    setStatus('已应用迁移锚点复核预设：Canvas 足迹抛光、12Mbps、允许低置信。此预设用于人工复核，不是默认策略。', 'warn');
+    setStatus('Đã áp dụng chế độ kiểm tra.', 'warn');
 }
 
 function setupEvents() {
@@ -1078,7 +1090,7 @@ async function consumePendingVideoHandoff() {
         window.history.replaceState(null, '', window.location.pathname);
     } catch (error) {
         console.warn('video handoff unavailable:', error);
-        setStatus(error.message || '读取视频暂存失败，请重新选择文件。', 'warn');
+        setStatus(error.message || 'Không thể đọc video đã lưu tạm.', 'warn');
     }
 }
 
@@ -1086,13 +1098,13 @@ async function init() {
     applyPresetToControls(getAutomaticVideoPresetConfig());
 
     if (!('VideoDecoder' in window) || !('VideoEncoder' in window)) {
-        setStatus('当前浏览器缺少 WebCodecs，请使用新版 Chrome 或 Edge。', 'error');
+        setStatus('Trình duyệt này không hỗ trợ WebCodecs. Hãy sử dụng Chrome hoặc Edge phiên bản mới.', 'error');
     }
 
     renderMetadata(null);
     renderDetection(null);
     updateCompareMode();
-    setProgress(0, '等待视频');
+    setProgress(0, 'Chờ chọn video');
     setupEvents();
     updateButtons();
     await consumePendingVideoHandoff();

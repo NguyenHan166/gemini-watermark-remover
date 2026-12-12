@@ -23,29 +23,29 @@ import {
 } from './shared/debugFileHandoff.js';
 
 const TEXT = {
-    loading: '正在加载资源...',
-    size: '尺寸',
-    watermark: '检测到的水印',
-    position: '位置',
-    status: '状态',
-    removed: '水印已移除',
-    skipped: '未检测到可移除水印，已保留原图',
-    visibleResidual: '已处理，可能仍有可见残影',
-    possibleContentDamage: '已生成最佳结果，请检查水印区域',
-    mixedQualityWarning: '已生成最佳结果，可能有残影或局部失真',
-    unsupported: '浏览器不支持复制图片',
-    copied: '已复制！',
-    copy: '复制结果',
-    copyFailed: '复制失败',
-    unsupportedFile: '请选择 JPG、PNG、WebP 图片，或 MP4/WebM/MOV 视频。',
-    fileTooLarge: '图片调试入口暂不处理超过 20MB 的图片。视频会进入视频调试页。',
-    skippedLargeImages: '已跳过超过 20MB 的图片。',
-    handoffVideo: '正在进入视频调试流程...',
-    progress: '处理进度',
-    pending: '等待处理',
-    loadingImage: '读取图片...',
-    processing: '正在处理...',
-    processFailed: '处理失败'
+    loading: 'Đang chuẩn bị công cụ...',
+    size: 'Kích thước',
+    watermark: 'Watermark',
+    position: 'Vị trí',
+    status: 'Trạng thái',
+    removed: 'Đã xử lý watermark',
+    skipped: 'Không tìm thấy watermark phù hợp; ảnh gốc được giữ lại',
+    visibleResidual: 'Đã xử lý; có thể vẫn còn dấu mờ',
+    possibleContentDamage: 'Đã xử lý; hãy kiểm tra vùng watermark',
+    mixedQualityWarning: 'Đã xử lý; có thể còn dấu mờ hoặc biến dạng cục bộ',
+    unsupported: 'Trình duyệt không hỗ trợ sao chép ảnh',
+    copied: 'Đã sao chép!',
+    copy: 'Sao chép ảnh',
+    copyFailed: 'Không thể sao chép ảnh',
+    unsupportedFile: 'Vui lòng chọn ảnh JPG, PNG hoặc WebP.',
+    fileTooLarge: 'Vui lòng chọn ảnh không lớn hơn 20 MB.',
+    skippedLargeImages: 'Đã bỏ qua ảnh lớn hơn 20 MB.',
+    handoffVideo: 'Đang mở trình xử lý video...',
+    progress: 'Tiến độ',
+    pending: 'Đang chờ xử lý',
+    loadingImage: 'Đang đọc ảnh...',
+    processing: 'Đang xử lý ảnh...',
+    processFailed: 'Không thể xử lý ảnh'
 };
 
 let enginePromise = null;
@@ -142,6 +142,7 @@ async function init() {
         hideLoading();
         setupEventListeners();
         setupSlider();
+        setupInteractiveShowcase();
         await consumePendingImageHandoff();
     } catch (error) {
         hideLoading();
@@ -151,6 +152,15 @@ async function init() {
 
 function setupEventListeners() {
     uploadArea.addEventListener('click', () => fileInput.click());
+    uploadArea.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            fileInput.click();
+        }
+    });
+    document.querySelectorAll('[data-open-picker]').forEach((btn) => {
+        btn.addEventListener('click', () => fileInput.click());
+    });
     fileInput.addEventListener('change', handleFileSelect);
 
     document.addEventListener('dragover', (e) => {
@@ -220,14 +230,14 @@ async function handleFiles(files) {
     setStatusMessage('');
 
     const list = Array.from(files || []).filter(Boolean);
-    const videoFile = list.find((file) => getDebugFileKind(file) === 'video');
-    if (videoFile) {
-        await routeVideoFile(videoFile);
-        return;
-    }
 
     const imageFiles = list.filter((file) => getDebugFileKind(file) === 'image');
     if (imageFiles.length === 0) {
+        const videoFiles = list.filter((file) => getDebugFileKind(file) === 'video');
+        if (videoFiles.length > 0) {
+            await routeVideoFile(videoFiles[0]);
+            return;
+        }
         setStatusMessage(TEXT.unsupportedFile, 'warn');
         return;
     }
@@ -264,6 +274,13 @@ async function handleFiles(files) {
     };
 
     singlePreview.style.display = 'block';
+    processedOverlay.style.display = 'none';
+    sliderHandle.style.display = 'none';
+    processedInfo.style.display = 'none';
+    copyBtn.style.display = 'none';
+    downloadBtn.style.display = 'none';
+    originalInfo.textContent = TEXT.loadingImage;
+    setStatusMessage(TEXT.processing);
     processSingle(currentItem);
 }
 
@@ -305,7 +322,7 @@ async function routeVideoFile(file) {
     } catch (error) {
         hideLoading();
         console.error(error);
-        setStatusMessage(error.message || '无法进入视频调试流程，请打开视频页后重新选择文件。', 'warn');
+        setStatusMessage(error.message || 'Không thể mở trình xử lý video.', 'warn');
     }
 }
 
@@ -320,7 +337,7 @@ async function consumePendingImageHandoff() {
         window.history.replaceState(null, '', window.location.pathname);
     } catch (error) {
         console.warn('image handoff unavailable:', error);
-        setStatusMessage(error.message || '读取图片暂存失败，请重新选择文件。', 'warn');
+        setStatusMessage(error.message || 'Không thể đọc ảnh đã lưu tạm.', 'warn');
     }
 }
 
@@ -369,6 +386,7 @@ function renderSingleProcessedMeta(item) {
 async function processSingle(item) {
     try {
         const img = await loadImage(item.file);
+        if (currentItem !== item) return;
         item.originalImg = img;
         item.originalUrl = img.src;
 
@@ -376,6 +394,7 @@ async function processSingle(item) {
         renderSingleImageMeta(item);
 
         const processed = await processImageWithBestPath(item.file, img);
+        if (currentItem !== item) return;
         item.processedMeta = processed.meta;
         item.processedBlob = processed.blob;
         item.processedUrl = URL.createObjectURL(processed.blob);
@@ -392,8 +411,10 @@ async function processSingle(item) {
         downloadBtn.onclick = () => downloadImage(item);
 
         renderSingleProcessedMeta(item);
+        setStatusMessage(getProcessedStatusPresentation(item).label);
         document.getElementById('comparisonContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (error) {
+        if (currentItem === item) setStatusMessage(TEXT.processFailed, 'warn');
         console.error(error);
     }
 }
@@ -405,11 +426,11 @@ function createImageCard(item) {
     card.innerHTML = `
         <div class="batch-comparison">
             <div class="batch-pane original">
-                <span class="batch-pane-label">原图</span>
+                <span class="batch-pane-label">Ảnh gốc</span>
                 <img id="original-${item.id}" class="batch-image" draggable="false" alt="" />
             </div>
             <div class="batch-pane processed">
-                <span class="batch-pane-label">处理后</span>
+                <span class="batch-pane-label">Sau xử lý</span>
                 <img id="processed-${item.id}" class="batch-image" draggable="false" alt="" />
             </div>
         </div>
@@ -423,7 +444,7 @@ function createImageCard(item) {
                 <span>${TEXT.copy}</span>
             </button>
             <button id="download-${item.id}" class="batch-button secondary" style="display: none;">
-                下载结果
+                Tải ảnh về
             </button>
         </div>
     `;
@@ -574,34 +595,109 @@ function downloadImage(item) {
 
 function setupSlider() {
     const container = document.getElementById('comparisonContainer');
-    let isDown = false;
+    if (!container) return;
+    let activePointerId = null;
 
-    function move(e) {
-        if (!isDown) return;
+    function updatePosition(clientX) {
         const rect = container.getBoundingClientRect();
-        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-        if (!clientX) return;
-
+        if (!rect.width) return;
         const x = clientX - rect.left;
         const percent = Math.min(Math.max(x / rect.width, 0), 1) * 100;
-
         processedOverlay.style.width = `${percent}%`;
         sliderHandle.style.left = `${percent}%`;
     }
 
-    container.addEventListener('mousedown', (e) => {
-        isDown = true;
-        move(e);
+    container.addEventListener('pointerdown', (e) => {
+        if (activePointerId !== null) return;
+        activePointerId = e.pointerId;
+        container.setPointerCapture(e.pointerId);
+        updatePosition(e.clientX);
     });
-    window.addEventListener('mouseup', () => { isDown = false; });
-    window.addEventListener('mousemove', move);
 
-    container.addEventListener('touchstart', (e) => {
-        isDown = true;
-        move(e);
+    container.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== activePointerId) return;
+        updatePosition(e.clientX);
     });
-    window.addEventListener('touchend', () => { isDown = false; });
-    window.addEventListener('touchmove', move);
+
+    const releasePointer = (e) => {
+        if (e.pointerId !== activePointerId) return;
+        activePointerId = null;
+        if (container.hasPointerCapture(e.pointerId)) {
+            container.releasePointerCapture(e.pointerId);
+        }
+    };
+
+    container.addEventListener('pointerup', releasePointer);
+    container.addEventListener('pointercancel', releasePointer);
+}
+
+function setupInteractiveShowcase() {
+    const demoWipe = document.getElementById('demoWipe');
+    const demoCleanLayer = document.getElementById('demoCleanLayer');
+    const demoDivider = document.getElementById('demoDivider');
+
+    if (demoWipe && demoCleanLayer && demoDivider) {
+        let activePointerId = null;
+        let currentPercent = 52;
+
+        const applyDemoPercent = (pct) => {
+            currentPercent = Math.min(92, Math.max(8, pct));
+            demoCleanLayer.style.clipPath = `inset(0 ${100 - currentPercent}% 0 0)`;
+            demoDivider.style.left = `${currentPercent}%`;
+            demoWipe.setAttribute('aria-valuenow', String(Math.round(currentPercent)));
+        };
+
+        const updateFromClientX = (clientX) => {
+            const rect = demoWipe.getBoundingClientRect();
+            if (!rect.width) return;
+            applyDemoPercent(((clientX - rect.left) / rect.width) * 100);
+        };
+
+        demoWipe.addEventListener('pointerdown', (e) => {
+            if (activePointerId !== null) return;
+            activePointerId = e.pointerId;
+            demoWipe.setPointerCapture(e.pointerId);
+            updateFromClientX(e.clientX);
+        });
+
+        demoWipe.addEventListener('pointermove', (e) => {
+            if (e.pointerId !== activePointerId) return;
+            updateFromClientX(e.clientX);
+        });
+
+        const releaseDemo = (e) => {
+            if (e.pointerId !== activePointerId) return;
+            activePointerId = null;
+            if (demoWipe.hasPointerCapture(e.pointerId)) {
+                demoWipe.releasePointerCapture(e.pointerId);
+            }
+        };
+
+        demoWipe.addEventListener('pointerup', releaseDemo);
+        demoWipe.addEventListener('pointercancel', releaseDemo);
+
+        demoWipe.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                applyDemoPercent(currentPercent - 6);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                applyDemoPercent(currentPercent + 6);
+            }
+        });
+    }
+
+    const toggleMotionBtn = document.getElementById('toggleMotionBtn');
+    const toggleMotionLabel = document.getElementById('toggleMotionLabel');
+    const labSection = document.getElementById('co-che');
+
+    if (toggleMotionBtn && toggleMotionLabel && labSection) {
+        toggleMotionBtn.addEventListener('click', () => {
+            const paused = labSection.classList.toggle('is-paused');
+            toggleMotionBtn.setAttribute('aria-pressed', String(paused));
+            toggleMotionLabel.textContent = paused ? 'Tiếp tục luồng' : 'Tạm dừng luồng';
+        });
+    }
 }
 
 init();
